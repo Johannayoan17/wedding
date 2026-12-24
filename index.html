@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Wedding of Kirana & Arya — Full Neon 3D</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Caveat (Retro Script), Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Three.js untuk Animasi 3D Kelopak Bunga Neon, Hati & Cincin Cahaya -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Tone.js untuk Musik Latar Belakang Cadangan jika file MP3 belum dipilih -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Caveat"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        cyberBg: '#060312',
+                        cyberCard: '#0d0724',
+                        neonPink: '#ff2a85',
+                        neonMagenta: '#d900ff',
+                        neonCyan: '#00f3ff',
+                        neonViolet: '#9d4edd',
+                        neonGreen: '#39ff14',
+                        neonWarm: '#fff0f8',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'float-slow': 'floatSlow 4.5s ease-in-out infinite',
+                        'pulse-neon': 'pulseNeon 2.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-9px) rotate(2deg)' },
+                        },
+                        pulseNeon: {
+                            '0%, 100%': { opacity: '1', filter: 'brightness(1.1)' },
+                            '50%': { opacity: '0.85', filter: 'brightness(1.35)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =====================================================================
+           GAYA FULL NEON (CYBER-ROMANCE), BINGKAI RENDA BERPIJAR & EFEK 3D
+           ===================================================================== */
+        body {
+            background-color: #060312;
+            color: #fff0f8;
+            overflow-x: hidden;
+            /* Latar belakang gelap mendalam dengan kabut cahaya neon & grid cyber halus */
+            background-image: 
+                radial-gradient(circle at 18% 15%, rgba(255, 42, 133, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 82% 28%, rgba(0, 243, 255, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(217, 0, 255, 0.16) 0%, transparent 50%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 42, 133, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        /* Canvas Three.js 3D Full-Screen */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        /* Efek Teks Neon Menyala */
+        .neon-text-pink {
+            color: #ffffff;
+            text-shadow: 
+                0 0 6px #ffffff,
+                0 0 14px #ff2a85,
+                0 0 28px #ff2a85,
+                0 0 52px #d900ff;
+        }
+        .neon-text-cyan {
+            color: #e6ffff;
+            text-shadow: 
+                0 0 5px #00f3ff,
+                0 0 14px #00f3ff,
+                0 0 28px rgba(0, 243, 255, 0.7);
+        }
+
+        /* Efek Stiker Neon Berpijar (Die-Cut Neon Glow) */
+        .neon-sticker {
+            filter: drop-shadow(0 0 7px rgba(255, 42, 133, 0.85)) drop-shadow(0 0 14px rgba(0, 243, 255, 0.55));
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+        }
+        .neon-sticker:hover {
+            transform: scale(1.08) rotate(3deg);
+            filter: drop-shadow(0 0 10px #ff2a85) drop-shadow(0 0 22px #00f3ff);
+        }
+        .neon-sticker-cyan {
+            filter: drop-shadow(0 0 8px rgba(0, 243, 255, 0.9)) drop-shadow(0 0 16px rgba(0, 243, 255, 0.5));
+        }
+
+        /* Efek Perspektif & 3D Tilt */
+        .perspective-container {
+            perspective: 1200px;
+        }
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+        .layer-z-20 {
+            transform: translateZ(24px);
+        }
+        .layer-z-40 {
+            transform: translateZ(46px);
+        }
+
+        /* Bingkai Foto Bergelombang Neon (Neon Scalloped Frame) */
+        .neon-scalloped-frame {
+            background: rgba(13, 7, 36, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 26px;
+            padding: 12px;
+            border: 2.5px solid #ff2a85;
+            box-shadow: 
+                0 0 14px rgba(255, 42, 133, 0.8),
+                0 0 34px rgba(217, 0, 255, 0.45),
+                inset 0 0 16px rgba(255, 42, 133, 0.45),
+                0 0 0 5px rgba(0, 243, 255, 0.25);
+            position: relative;
+        }
+
+        /* Kotak Nama Tamu Berbingkai Renda Neon (Neon Doily Lace Card) */
+        .neon-doily-card {
+            background: rgba(12, 6, 32, 0.88);
+            backdrop-filter: blur(12px);
+            color: #fff0f8;
+            position: relative;
+            border-radius: 16px;
+            border: 2px solid #00f3ff;
+            box-shadow: 
+                0 0 14px rgba(0, 243, 255, 0.65),
+                0 0 30px rgba(255, 42, 133, 0.35),
+                inset 0 0 14px rgba(0, 243, 255, 0.3);
+            /* Pola Renda Tepian Neon */
+            background-image: 
+                radial-gradient(circle at 10px 0, #ff2a85 3.5px, transparent 4px),
+                radial-gradient(circle at 10px 100%, #ff2a85 3.5px, transparent 4px),
+                radial-gradient(circle at 0 10px, #00f3ff 3.5px, transparent 4px),
+                radial-gradient(circle at 100% 10px, #00f3ff 3.5px, transparent 4px);
+            background-size: 20px 100%, 20px 100%, 100% 20px, 100% 20px;
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+        }
+        .neon-doily-inner {
+            border: 1.5px dashed rgba(255, 42, 133, 0.65);
+            border-radius: 10px;
+        }
+
+        /* Tombol Pil Neon Menyala */
+        .btn-neon-pill {
+            background: linear-gradient(135deg, rgba(255, 42, 133, 0.25), rgba(0, 243, 255, 0.2));
+            border: 2px solid #00f3ff;
+            color: #ffffff;
+            box-shadow: 
+                0 0 12px rgba(0, 243, 255, 0.8),
+                0 0 28px rgba(255, 42, 133, 0.5),
+                inset 0 0 10px rgba(0, 243, 255, 0.4);
+            text-shadow: 0 0 8px #00f3ff;
+        }
+        .btn-neon-pill:hover {
+            background: linear-gradient(135deg, #ff2a85, #d900ff);
+            border-color: #ffffff;
+            box-shadow: 
+                0 0 18px #ff2a85,
+                0 0 38px #00f3ff;
+        }
+
+        /* Transisi Tirai Sampul 3D */
+        #cover-overlay {
+            background-color: #060312;
+            background-image: 
+                radial-gradient(circle at 50% 28%, rgba(255, 42, 133, 0.24) 0%, transparent 55%),
+                radial-gradient(circle at 80% 80%, rgba(0, 243, 255, 0.18) 0%, transparent 50%),
+                linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 42, 133, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            transform-origin: top center;
+            transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.95s ease;
+        }
+        #cover-overlay.opened {
+            transform: translateY(-100%) rotateX(18deg) scale(0.96);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(35px) rotateX(8deg);
+            transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-up.visible {
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg);
+        }
+
+        /* Custom Scrollbar Neon */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060312;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff2a85, #00f3ff);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-neonPink selection:text-white">
+
+    <!-- =====================================================================
+         CANVAS 3D THREE.JS (KELOPAK BUNGA NEON, HATI & CINCIN CAHAYA 3D)
+         ===================================================================== -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Notifikasi Toast (Pengganti alert()) -->
+    <div id="toast-notification" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-cyberCard/95 text-white px-6 py-3 rounded-full border-2 border-neonCyan shadow-[0_0_20px_rgba(0,243,255,0.7)] flex items-center gap-3 text-sm font-semibold">
+            <i class="fa-solid fa-bolt text-neonPink"></i>
+            <span id="toast-message">Pesan berhasil disalin!</span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         DEFINISI ORNAMEN SVG NEON (BUNGA, HATI, PITA, TULIP & RENDA MENYALA)
+         ===================================================================== -->
+    <svg class="hidden">
+        <defs>
+            <!-- 1. Stiker Bunga Neon Pink-Cyan & Daun Hijau Elektrik -->
+            <g id="neon-flower-cluster">
+                <!-- Outline Die-Cut Gelap dengan Garis Neon -->
+                <circle cx="55" cy="55" r="46" fill="#0b0520" stroke="#00f3ff" stroke-width="2"/>
+                <circle cx="92" cy="40" r="24" fill="#0b0520" stroke="#ff2a85" stroke-width="2"/>
+                <circle cx="32" cy="88" r="22" fill="#0b0520" stroke="#00f3ff" stroke-width="1.8"/>
+                <!-- Daun Hijau Neon -->
+                <path d="M25,20 C10,15 8,35 28,45 C35,35 35,25 25,20 Z" fill="#0a2e1a" stroke="#39ff14" stroke-width="2"/>
+                <path d="M85,78 C100,85 98,102 78,92 C72,85 75,78 85,78 Z" fill="#0a2e1a" stroke="#39ff14" stroke-width="2"/>
+                <path d="M18,68 C5,75 10,92 28,85 Z" fill="#0a2e1a" stroke="#00f3ff" stroke-width="1.8"/>
+                <!-- Bunga Utama Neon Pink-Magenta -->
+                <g transform="translate(55, 55)">
+                    <ellipse cx="0" cy="-22" rx="11" ry="18" fill="rgba(255,42,133,0.28)" stroke="#ff2a85" stroke-width="2"/>
+                    <ellipse cx="21" cy="-7" rx="11" ry="18" transform="rotate(72)" fill="rgba(255,42,133,0.28)" stroke="#ff2a85" stroke-width="2"/>
+                    <ellipse cx="13" cy="18" rx="11" ry="18" transform="rotate(144)" fill="rgba(255,42,133,0.28)" stroke="#ff2a85" stroke-width="2"/>
+                    <ellipse cx="-13" cy="18" rx="11" ry="18" transform="rotate(216)" fill="rgba(255,42,133,0.28)" stroke="#ff2a85" stroke-width="2"/>
+                    <ellipse cx="-21" cy="-7" rx="11" ry="18" transform="rotate(288)" fill="rgba(255,42,133,0.28)" stroke="#ff2a85" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="9" fill="#ff2a85" stroke="#ffffff" stroke-width="1.5"/>
+                    <circle cx="-2" cy="-2" r="2.5" fill="#00f3ff"/>
+                </g>
+                <!-- Bunga Kecil Samping Neon Cyan -->
+                <g transform="translate(92, 40) scale(0.55)">
+                    <circle cx="0" cy="-16" r="10" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="2.5"/>
+                    <circle cx="15" cy="-5" r="10" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="2.5"/>
+                    <circle cx="9" cy="13" r="10" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="2.5"/>
+                    <circle cx="-9" cy="13" r="10" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="2.5"/>
+                    <circle cx="-15" cy="-5" r="10" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="2.5"/>
+                    <circle cx="0" cy="0" r="7" fill="#ffffff"/>
+                </g>
+            </g>
+
+            <!-- 2. Stiker Hati Neon Pink-Merah Menyala -->
+            <g id="neon-folk-heart">
+                <!-- Die-cut background -->
+                <path d="M50,86 C50,86 12,60 12,33 C12,18 24,10 36,10 C43,10 48,14 50,19 C52,14 57,10 64,10 C76,10 88,18 88,33 C88,60 50,86 50,86 Z" fill="#0a041c" stroke="#00f3ff" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Isi Hati Neon Pink -->
+                <path d="M50,82 C50,82 16,58 16,34 C16,21 26,14 36,14 C43,14 48,18 50,23 C52,18 57,14 64,14 C74,14 84,21 84,34 C84,58 50,82 50,82 Z" fill="rgba(255, 42, 133, 0.35)" stroke="#ff2a85" stroke-width="3"/>
+                <!-- Garis Dekorasi Dalam Putih-Cyan -->
+                <path d="M50,72 C50,72 24,53 24,35 C24,26 30,22 37,22 C43,22 47,25 50,29 C53,25 57,22 63,22 C70,22 76,26 76,35 C76,53 50,72 50,72 Z" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/>
+            </g>
+
+            <!-- 3. Stiker Pita Neon Cyan Elektrik (Coquette Neon Bow) -->
+            <g id="neon-cyan-bow">
+                <!-- Die-cut background -->
+                <path d="M50,42 C32,20 12,24 16,44 C19,56 36,52 46,46 L30,78 L42,74 L50,52 L58,74 L70,78 L54,46 C64,52 81,56 84,44 C88,24 68,20 50,42 Z" fill="#0a041c" stroke="#ff2a85" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Pita Neon Cyan -->
+                <path d="M48,43 C32,22 14,26 18,43 C21,54 36,50 47,45 Z" fill="rgba(0, 243, 255, 0.25)" stroke="#00f3ff" stroke-width="2.5"/>
+                <path d="M52,43 C68,22 86,26 82,43 C79,54 64,50 53,45 Z" fill="rgba(0, 243, 255, 0.25)" stroke="#00f3ff" stroke-width="2.5"/>
+                <path d="M46,46 L32,76 L41,72 L49,50 Z" fill="rgba(0, 243, 255, 0.25)" stroke="#00f3ff" stroke-width="2.5"/>
+                <path d="M54,46 L68,76 L59,72 L51,50 Z" fill="rgba(0, 243, 255, 0.25)" stroke="#00f3ff" stroke-width="2.5"/>
+                <!-- Aksen garis jahitan putih -->
+                <path d="M45,42 C34,29 22,31 24,41" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <path d="M55,42 C66,29 78,31 76,41" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <circle cx="50" cy="44" r="6" fill="#00f3ff" stroke="#ffffff" stroke-width="1.5"/>
+            </g>
+
+            <!-- 4. Stiker Buket Bunga Tulip Neon (Pojok Kanan Bawah) -->
+            <g id="neon-tulip-bouquet">
+                <!-- Die-cut background -->
+                <path d="M25,45 Q20,15 55,12 Q90,15 88,48 L75,92 L65,112 L42,112 L35,90 Z" fill="#0a041c" stroke="#00f3ff" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Kertas Pembungkus Buket Neon Violet -->
+                <polygon points="30,52 82,52 68,94 44,94" fill="rgba(157, 78, 221, 0.25)" stroke="#d900ff" stroke-width="2"/>
+                <!-- Daun Tulip Hijau Neon -->
+                <path d="M36,52 C28,38 32,26 42,35 Z" fill="#0a2e1a" stroke="#39ff14" stroke-width="1.8"/>
+                <path d="M76,52 C84,38 80,26 70,35 Z" fill="#0a2e1a" stroke="#39ff14" stroke-width="1.8"/>
+                <path d="M56,52 L56,28" stroke="#39ff14" stroke-width="2.5"/>
+                <!-- 3 Bunga Tulip Neon Pink-Magenta -->
+                <g transform="translate(40, 32) rotate(-12)">
+                    <path d="M-9,0 C-9,-12 9,-12 9,0 C9,8 -9,8 -9,0 Z" fill="rgba(255,42,133,0.4)" stroke="#ff2a85" stroke-width="2"/>
+                    <path d="M-9,-4 L-3,1 L0,-6 L3,1 L9,-4" fill="none" stroke="#ffffff" stroke-width="1.3"/>
+                </g>
+                <g transform="translate(56, 26)">
+                    <path d="M-10,0 C-10,-14 10,-14 10,0 C10,9 -10,9 -10,0 Z" fill="rgba(255,42,133,0.5)" stroke="#ff2a85" stroke-width="2.2"/>
+                    <path d="M-10,-4 L-3,1 L0,-7 L3,1 L10,-4" fill="none" stroke="#ffffff" stroke-width="1.3"/>
+                </g>
+                <g transform="translate(72, 33) rotate(12)">
+                    <path d="M-9,0 C-9,-12 9,-12 9,0 C9,8 -9,8 -9,0 Z" fill="rgba(255,42,133,0.4)" stroke="#ff2a85" stroke-width="2"/>
+                    <path d="M-9,-4 L-3,1 L0,-6 L3,1 L9,-4" fill="none" stroke="#ffffff" stroke-width="1.3"/>
+                </g>
+                <!-- Pita Cyan Pengikat Buket -->
+                <g transform="translate(56, 94) scale(0.55)">
+                    <path d="M0,0 C-20,-15 -32,-5 -22,8 C-14,15 -4,6 0,0 Z" fill="#00f3ff" stroke="#ffffff" stroke-width="2"/>
+                    <path d="M0,0 C20,-15 32,-5 22,8 C14,15 4,6 0,0 Z" fill="#00f3ff" stroke="#ffffff" stroke-width="2"/>
+                    <path d="M-3,2 L-16,24 L-7,21 L0,4 Z" fill="#00f3ff"/>
+                    <path d="M3,2 L16,24 L7,21 L0,4 Z" fill="#00f3ff"/>
+                    <circle cx="0" cy="0" r="5" fill="#ff2a85"/>
+                </g>
+            </g>
+
+            <!-- 5. Mahkota Renda Neon Atas (Neon Doily Crown) -->
+            <g id="neon-doily-crown">
+                <path d="M10,30 A15,15 0 0,1 38,24 A18,18 0 0,1 72,24 A15,15 0 0,1 100,30 Z" fill="#0d0724" stroke="#ff2a85" stroke-width="2.5"/>
+                <circle cx="30" cy="22" r="2.5" fill="#00f3ff"/>
+                <circle cx="55" cy="17" r="3" fill="#ffffff"/>
+                <circle cx="80" cy="22" r="2.5" fill="#00f3ff"/>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- =====================================================================
+         1. HALAMAN SAMPUL FULL NEON (MENGADAPTASI KOMPOSISI REFERENSI)
+         ===================================================================== -->
+    <section id="cover-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        
+        <!-- Stiker-stiker Neon Sudut Layar (Persis Posisi Gambar Referensi) -->
+        <!-- Kiri Atas: Stiker Bunga Neon -->
+        <svg class="w-28 h-28 sm:w-36 sm:h-36 fixed -top-3 -left-3 pointer-events-none neon-sticker animate-float-slow z-10" viewBox="0 0 120 120">
+            <use href="#neon-flower-cluster"/>
+        </svg>
+        <!-- Kanan Atas: Stiker Hati Neon -->
+        <svg class="w-20 h-20 sm:w-28 sm:h-28 fixed top-3 right-2 sm:right-6 rotate-12 pointer-events-none neon-sticker animate-float-slow z-10" viewBox="0 0 100 100">
+            <use href="#neon-folk-heart"/>
+        </svg>
+        <!-- Kiri Tengah: Stiker Hati Neon Kecil -->
+        <svg class="w-14 h-14 sm:w-20 sm:h-20 fixed top-1/2 left-2 sm:left-8 -rotate-12 pointer-events-none neon-sticker z-10" viewBox="0 0 100 100">
+            <use href="#neon-folk-heart"/>
+        </svg>
+        <!-- Kiri Bawah: Stiker Bunga Neon -->
+        <svg class="w-28 h-28 sm:w-36 sm:h-36 fixed -bottom-4 -left-4 rotate-45 pointer-events-none neon-sticker z-10" viewBox="0 0 120 120">
+            <use href="#neon-flower-cluster"/>
+        </svg>
+        <!-- Kanan Bawah: Stiker Buket Tulip Neon -->
+        <svg class="w-28 h-32 sm:w-36 sm:h-40 fixed -bottom-2 right-1 sm:right-5 pointer-events-none neon-sticker animate-float-slow z-10" viewBox="0 0 115 125">
+            <use href="#neon-tulip-bouquet"/>
+        </svg>
+
+        <!-- Kontainer Tengah Sampul -->
+        <div class="w-full max-w-md mx-auto text-center relative z-20 py-4">
+            
+            <!-- Judul Atas -->
+            <p class="font-serif tracking-[0.28em] text-xs sm:text-sm neon-text-cyan uppercase mb-4 font-semibold">
+                THE WEDDING OF
+            </p>
+
+            <!-- BINGKAI FOTO GANDA BERBINGKAI RENDA NEON (3D TILT) -->
+            <div class="perspective-container max-w-[340px] sm:max-w-[380px] mx-auto mb-6">
+                <div class="card-3d neon-scalloped-frame" data-tilt>
+                    
+                    <!-- Mahkota Renda Neon Atas -->
+                    <svg class="w-28 h-9 absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none neon-sticker" viewBox="0 0 110 32">
+                        <use href="#neon-doily-crown"/>
+                    </svg>
+
+                    <!-- Stiker Hati Neon di Sudut Kiri Atas Bingkai -->
+                    <svg class="w-14 h-14 sm:w-16 sm:h-16 absolute -top-5 -left-5 -rotate-12 z-20 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 100 100">
+                        <use href="#neon-folk-heart"/>
+                    </svg>
+
+                    <!-- Stiker Pita Neon Cyan di Sudut Kanan Atas Bingkai -->
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 absolute -top-6 -right-6 rotate-12 z-20 pointer-events-none neon-sticker-cyan layer-z-40" viewBox="0 0 100 100">
+                        <use href="#neon-cyan-bow"/>
+                    </svg>
+
+                    <!-- Stiker Bunga Neon di Tengah Bawah Bingkai -->
+                    <svg class="w-20 h-20 sm:w-24 sm:h-24 absolute -bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 120 120">
+                        <use href="#neon-flower-cluster"/>
+                    </svg>
+
+                    <!-- Dua Kotak Foto Berdampingan -->
+                    <div class="grid grid-cols-2 gap-2.5 bg-cyberBg/90 rounded-2xl overflow-hidden layer-z-20">
+                        <!-- Foto Mempelai Wanita (Kiri) -->
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden border-2 border-neonCyan/60 shadow-[0_0_12px_rgba(0,243,255,0.4)]">
+                            <img id="cover-bride-img"
+                                 src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80" 
+                                 onerror="this.src='https://placehold.co/400x530/0d0724/00f3ff?text=Kirana'"
+                                 alt="Foto Kirana" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <!-- Foto Mempelai Pria (Kanan) -->
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden border-2 border-neonPink/60 shadow-[0_0_12px_rgba(255,42,133,0.4)]">
+                            <img id="cover-groom-img"
+                                 src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80" 
+                                 onerror="this.src='https://placehold.co/400x530/0d0724/ff2a85?text=Arya'"
+                                 alt="Foto Arya" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAMA PENGANTIN (TULISAN TANGAN NEON MENYALA TERANG) -->
+            <div class="mt-8 mb-4">
+                <h1 id="cover-bride-name" class="font-script text-5xl sm:text-6xl font-bold neon-text-pink leading-none tracking-wide">
+                    Kirana
+                </h1>
+                <span class="block font-serif italic text-xl sm:text-2xl neon-text-cyan my-0.5">&amp;</span>
+                <h1 id="cover-groom-name" class="font-script text-5xl sm:text-6xl font-bold neon-text-pink leading-none tracking-wide">
+                    Arya
+                </h1>
+            </div>
+
+            <!-- TANGGAL PERNIKAHAN -->
+            <div class="flex items-center justify-center gap-3 mb-5">
+                <span class="h-[1.5px] w-10 bg-neonCyan shadow-[0_0_8px_#00f3ff]"></span>
+                <p id="cover-date-text" class="font-serif tracking-[0.22em] text-xs sm:text-sm font-bold neon-text-cyan uppercase">
+                    12 JUNI 2027
+                </p>
+                <span class="h-[1.5px] w-10 bg-neonCyan shadow-[0_0_8px_#00f3ff]"></span>
+            </div>
+
+            <!-- KOTAK NAMA TAMU BERBINGKAI RENDA NEON -->
+            <div class="neon-doily-card max-w-[310px] mx-auto p-2.5 mb-6">
+                <div class="neon-doily-inner py-3 px-4">
+                    <p class="font-serif tracking-[0.18em] text-[10px] sm:text-xs text-neonCyan uppercase mb-1">
+                        KEPADA YTH:
+                    </p>
+                    <p id="guest-name-display" class="font-serif font-bold text-base sm:text-lg text-white drop-shadow-[0_0_6px_rgba(255,42,133,0.8)]">
+                        Bapak/Ibu/Saudara/i
+                    </p>
+                </div>
+            </div>
+
+            <!-- TOMBOL BUKA UNDANGAN NEON -->
+            <button id="btn-open-invitation" class="group inline-flex items-center gap-2.5 btn-neon-pill font-serif font-bold text-base sm:text-lg px-9 py-3 rounded-full transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer">
+                <span>Buka Undangan</span>
+                <i class="fa-solid fa-envelope-open text-neonPink group-hover:text-white text-sm transition-transform group-hover:scale-110"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         ELEMEN AUDIO LATAR BELAKANG MP3 (TANPA KONTROL TERLIHAT / HEADLESS)
+         Sumber MP3 diatur otomatis melalui WEDDING_CONFIG.defaultMp3Url
+         ===================================================================== -->
+    <audio id="bgMusic" loop preload="auto"></audio>
+
+    <!-- =====================================================================
+         KONTEN UTAMA UNDANGAN FULL NEON (TAMPIL SETELAH SAMPUL DIBUKA)
+         ===================================================================== -->
+    <main id="main-content" class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-20">
+
+        <!-- 1. HERO & KUTIPAN AYAT DALAM KARTU RENDA NEON -->
+        <header class="text-center pt-4 reveal-up">
+            <div class="perspective-container">
+                <div class="card-3d neon-doily-card p-3 sm:p-4 max-w-2xl mx-auto" data-tilt>
+                    <!-- Stiker Sudut Kartu -->
+                    <svg class="w-20 h-20 sm:w-24 sm:h-24 absolute -top-7 -left-6 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 120 120">
+                        <use href="#neon-flower-cluster"/>
+                    </svg>
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 absolute -bottom-6 -right-5 rotate-12 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 100 100">
+                        <use href="#neon-folk-heart"/>
+                    </svg>
+
+                    <div class="neon-doily-inner p-6 sm:p-10 text-white">
+                        <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan font-bold mb-2">Walimatul 'Ursy</p>
+                        <h2 id="hero-couple-title" class="font-script text-5xl sm:text-6xl font-bold neon-text-pink mb-3">
+                            Kirana &amp; Arya
+                        </h2>
+                        <div class="flex items-center justify-center gap-3 my-4">
+                            <span class="h-[1px] w-12 bg-neonCyan shadow-[0_0_6px_#00f3ff]"></span>
+                            <i class="fa-solid fa-heart text-neonPink drop-shadow-[0_0_8px_#ff2a85] text-xs"></i>
+                            <span class="h-[1px] w-12 bg-neonCyan shadow-[0_0_6px_#00f3ff]"></span>
+                        </div>
+                        <p class="font-serif italic text-base sm:text-lg text-white/90 leading-relaxed">
+                            "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya diantaramu rasa kasih dan sayang."
+                        </p>
+                        <p class="font-serif font-bold text-xs tracking-widest uppercase text-neonGreen mt-3 drop-shadow-[0_0_6px_#39ff14]">— QS. Ar-Rum: 21 —</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. PROFIL MEMPELAI BERBINGKAI NEON 3D -->
+        <section id="mempelai" class="reveal-up">
+            <div class="text-center mb-10">
+                <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan">Assalamu'alaikum Wr. Wb.</p>
+                <h3 class="font-script text-4xl sm:text-5xl font-bold neon-text-pink mt-1">Mempelai Berbahagia</h3>
+                <p class="font-serif text-sm sm:text-base text-white/80 max-w-md mx-auto mt-1">
+                    Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <!-- Mempelai Wanita -->
+                <div class="perspective-container">
+                    <div class="card-3d neon-scalloped-frame text-white text-center p-5" data-tilt>
+                        <svg class="w-16 h-16 absolute -top-5 -left-4 -rotate-12 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 100 100">
+                            <use href="#neon-folk-heart"/>
+                        </svg>
+                        <svg class="w-20 h-20 absolute -bottom-6 -right-5 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 120 120">
+                            <use href="#neon-flower-cluster"/>
+                        </svg>
+
+                        <div class="w-44 h-56 mx-auto mb-5 rounded-2xl overflow-hidden border-2 border-neonPink shadow-[0_0_18px_rgba(255,42,133,0.6)] layer-z-20">
+                            <img id="profile-bride-img"
+                                 src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80" 
+                                 onerror="this.src='https://placehold.co/400x500/0d0724/ff2a85?text=Kirana'"
+                                 alt="Kirana" class="w-full h-full object-cover">
+                        </div>
+                        <h4 id="profile-bride-fullname" class="font-script text-4xl font-bold neon-text-pink">Kirana Larasati, S.Ds.</h4>
+                        <p class="font-serif text-xs uppercase tracking-widest text-neonCyan font-bold mt-1 mb-2">Putri Kedua dari</p>
+                        <p id="profile-bride-parents" class="font-serif text-base text-white/85">Bapak Drs. Hendra Wijaya &amp;<br>Ibu Ratna Dewi</p>
+                    </div>
+                </div>
+
+                <!-- Mempelai Pria -->
+                <div class="perspective-container">
+                    <div class="card-3d neon-scalloped-frame !border-neonCyan !shadow-[0_0_16px_rgba(0,243,255,0.7),0_0_32px_rgba(157,78,221,0.4)] text-white text-center p-5" data-tilt>
+                        <svg class="w-16 h-16 absolute -top-5 -right-4 rotate-12 pointer-events-none neon-sticker-cyan layer-z-40" viewBox="0 0 100 100">
+                            <use href="#neon-cyan-bow"/>
+                        </svg>
+                        <svg class="w-20 h-20 absolute -bottom-6 -left-5 rotate-45 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 120 120">
+                            <use href="#neon-flower-cluster"/>
+                        </svg>
+
+                        <div class="w-44 h-56 mx-auto mb-5 rounded-2xl overflow-hidden border-2 border-neonCyan shadow-[0_0_18px_rgba(0,243,255,0.6)] layer-z-20">
+                            <img id="profile-groom-img"
+                                 src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80" 
+                                 onerror="this.src='https://placehold.co/400x500/0d0724/00f3ff?text=Arya'"
+                                 alt="Arya" class="w-full h-full object-cover">
+                        </div>
+                        <h4 id="profile-groom-fullname" class="font-script text-4xl font-bold neon-text-cyan">Arya Pratama, S.T.</h4>
+                        <p class="font-serif text-xs uppercase tracking-widest text-neonPink font-bold mt-1 mb-2">Putra Pertama dari</p>
+                        <p id="profile-groom-parents" class="font-serif text-base text-white/85">Bapak Ir. Bambang Kusuma &amp;<br>Ibu Hj. Siti Aminah</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HITUNG MUNDUR & DETAIL ACARA -->
+        <section id="acara" class="reveal-up">
+            <div class="text-center mb-8">
+                <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan">Save The Date</p>
+                <h3 id="event-main-date" class="font-script text-4xl sm:text-5xl font-bold neon-text-pink mt-1">12 Juni 2027</h3>
+
+                <!-- Kotak Countdown Neon -->
+                <div class="grid grid-cols-4 gap-3 max-w-md mx-auto mt-6">
+                    <div class="bg-cyberCard/90 text-white rounded-2xl p-3 border-2 border-neonPink shadow-[0_0_15px_rgba(255,42,133,0.5)]">
+                        <span id="cd-days" class="block font-script text-3xl sm:text-4xl font-bold neon-text-pink">00</span>
+                        <span class="font-serif text-xs uppercase tracking-wider text-neonCyan font-semibold">Hari</span>
+                    </div>
+                    <div class="bg-cyberCard/90 text-white rounded-2xl p-3 border-2 border-neonCyan shadow-[0_0_15px_rgba(0,243,255,0.5)]">
+                        <span id="cd-hours" class="block font-script text-3xl sm:text-4xl font-bold neon-text-cyan">00</span>
+                        <span class="font-serif text-xs uppercase tracking-wider text-neonPink font-semibold">Jam</span>
+                    </div>
+                    <div class="bg-cyberCard/90 text-white rounded-2xl p-3 border-2 border-neonPink shadow-[0_0_15px_rgba(255,42,133,0.5)]">
+                        <span id="cd-minutes" class="block font-script text-3xl sm:text-4xl font-bold neon-text-pink">00</span>
+                        <span class="font-serif text-xs uppercase tracking-wider text-neonCyan font-semibold">Menit</span>
+                    </div>
+                    <div class="bg-cyberCard/90 text-white rounded-2xl p-3 border-2 border-neonGreen shadow-[0_0_15px_rgba(57,255,20,0.45)]">
+                        <span id="cd-seconds" class="block font-script text-3xl sm:text-4xl font-bold text-neonGreen drop-shadow-[0_0_8px_#39ff14]">00</span>
+                        <span class="font-serif text-xs uppercase tracking-wider text-white/80 font-semibold">Detik</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Akad & Resepsi -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                <!-- Akad Nikah -->
+                <div class="perspective-container">
+                    <div class="card-3d neon-doily-card p-3" data-tilt>
+                        <div class="neon-doily-inner p-6 text-center text-white">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-neonPink/20 border border-neonPink text-neonPink shadow-[0_0_12px_#ff2a85] flex items-center justify-center text-lg mb-3">
+                                <i class="fa-solid fa-ring"></i>
+                            </div>
+                            <h4 class="font-script text-3xl font-bold neon-text-pink mb-1">Akad Nikah</h4>
+                            <p id="akad-date" class="font-serif font-bold text-sm text-neonCyan mb-2">Sabtu, 12 Juni 2027</p>
+                            <p id="akad-time" class="text-xs font-semibold text-neonGreen mb-3"><i class="fa-regular fa-clock mr-1"></i> Pukul 08.00 – 10.00 WIB</p>
+                            <div class="border-t border-dashed border-neonCyan/30 pt-3 font-serif">
+                                <p id="akad-venue" class="font-bold text-base text-white">Masjid Agung Sunda Kelapa</p>
+                                <p id="akad-address" class="text-xs text-white/75 mt-1">Jl. Taman Sunda Kelapa No.16, Menteng, Jakarta Pusat</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resepsi Pernikahan -->
+                <div class="perspective-container">
+                    <div class="card-3d neon-doily-card p-3" data-tilt>
+                        <div class="neon-doily-inner p-6 text-center text-white">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-neonCyan/20 border border-neonCyan text-neonCyan shadow-[0_0_12px_#00f3ff] flex items-center justify-center text-lg mb-3">
+                                <i class="fa-solid fa-champagne-glasses"></i>
+                            </div>
+                            <h4 class="font-script text-3xl font-bold neon-text-cyan mb-1">Resepsi Pernikahan</h4>
+                            <p id="resepsi-date" class="font-serif font-bold text-sm text-neonPink mb-2">Sabtu, 12 Juni 2027</p>
+                            <p id="resepsi-time" class="text-xs font-semibold text-neonGreen mb-3"><i class="fa-regular fa-clock mr-1"></i> Pukul 11.00 – 14.00 WIB</p>
+                            <div class="border-t border-dashed border-neonPink/30 pt-3 font-serif">
+                                <p id="resepsi-venue" class="font-bold text-base text-white">Gedung Heritage Menteng</p>
+                                <p id="resepsi-address" class="text-xs text-white/75 mt-1">Jl. Teuku Umar No.32, Menteng, Jakarta Pusat</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Google Maps & Salin Alamat -->
+            <div class="flex flex-wrap justify-center gap-3 mt-7">
+                <a id="btn-google-maps" href="https://maps.google.com/?q=Menteng+Jakarta+Pusat" target="_blank" class="inline-flex items-center gap-2 btn-neon-pill font-serif font-bold text-sm px-6 py-2.5 rounded-full transition cursor-pointer">
+                    <i class="fa-solid fa-location-dot text-neonPink"></i> Buka Google Maps
+                </a>
+                <button id="btn-copy-address" class="inline-flex items-center gap-2 bg-cyberCard hover:bg-neonPink hover:text-white text-neonCyan border border-neonPink font-serif font-bold text-sm px-6 py-2.5 rounded-full shadow-[0_0_12px_rgba(255,42,133,0.4)] transition cursor-pointer">
+                    <i class="fa-regular fa-copy"></i> Salin Alamat
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. VIDEO PREWEDDING BERBINGKAI BUNGA & GARIS NEON 3D -->
+        <section id="video-prewedding" class="reveal-up">
+            <div class="text-center mb-8">
+                <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan">Our Love Story</p>
+                <h3 class="font-script text-4xl sm:text-5xl font-bold neon-text-pink mt-1">Video Prewedding 3D Neon</h3>
+            </div>
+
+            <div class="perspective-container max-w-2xl mx-auto">
+                <div class="card-3d neon-scalloped-frame p-3 sm:p-4 relative" data-tilt>
+                    <!-- Stiker Bunga, Pita & Tulip Neon 3D Timbul di Sudut Bingkai Video -->
+                    <svg class="w-24 h-24 sm:w-28 sm:h-28 absolute -top-7 -left-6 z-20 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 120 120">
+                        <use href="#neon-flower-cluster"/>
+                    </svg>
+                    <svg class="w-20 h-20 sm:w-24 sm:h-24 absolute -top-7 -right-6 rotate-12 z-20 pointer-events-none neon-sticker-cyan layer-z-40" viewBox="0 0 100 100">
+                        <use href="#neon-cyan-bow"/>
+                    </svg>
+                    <svg class="w-24 h-28 sm:w-28 sm:h-32 absolute -bottom-6 -right-5 z-20 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 115 125">
+                        <use href="#neon-tulip-bouquet"/>
+                    </svg>
+
+                    <!-- Pemutar Video HTML5 (Diisi otomatis dari WEDDING_CONFIG.defaultVideoUrl) -->
+                    <div class="aspect-video rounded-2xl overflow-hidden bg-black border-2 border-neonCyan/70 shadow-[0_0_20px_rgba(0,243,255,0.4)] layer-z-20">
+                        <video id="prewedding-video" class="w-full h-full object-cover" controls playsinline poster="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80">
+                            <source id="prewedding-video-source" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+                            Browser Anda tidak mendukung pemutar video HTML5.
+                        </video>
+                    </div>
+                </div>
+
+                <!-- Tombol Ganti Video Lokal MP4 -->
+                <div class="text-center mt-5">
+                    <input type="file" id="video-file-input" accept="video/mp4,video/webm" class="hidden">
+                    <button onclick="document.getElementById('video-file-input').click()" class="inline-flex items-center gap-2 text-xs font-serif font-bold btn-neon-pill px-5 py-2 rounded-full transition cursor-pointer">
+                        <i class="fa-solid fa-film text-neonPink"></i> Pilih File Video MP4 Sendiri
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GALERI FOTO PREWEDDING BERBINGKAI BUNGA NEON 3D -->
+        <section id="galeri" class="reveal-up">
+            <div class="text-center mb-8">
+                <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan">Captured Moments</p>
+                <h3 class="font-script text-4xl sm:text-5xl font-bold neon-text-pink mt-1">Galeri Foto Neon 3D</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Foto Galeri 1 -->
+                <div class="perspective-container">
+                    <div class="card-3d neon-scalloped-frame !p-2.5 cursor-pointer group" data-tilt onclick="openLightbox(this.querySelector('img').src)">
+                        <svg class="w-14 h-14 absolute -top-4 -left-4 -rotate-12 z-20 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 100 100">
+                            <use href="#neon-folk-heart"/>
+                        </svg>
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden border border-neonCyan/50 layer-z-20">
+                            <img id="gallery-img-1"
+                                 src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/500x660/0d0724/ff2a85?text=Foto+1'"
+                                 alt="Galeri 1" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Foto Galeri 2 -->
+                <div class="perspective-container">
+                    <div class="card-3d neon-scalloped-frame !border-neonCyan !p-2.5 cursor-pointer group" data-tilt onclick="openLightbox(this.querySelector('img').src)">
+                        <svg class="w-16 h-16 absolute -top-5 -right-4 rotate-12 z-20 pointer-events-none neon-sticker-cyan layer-z-40" viewBox="0 0 100 100">
+                            <use href="#neon-cyan-bow"/>
+                        </svg>
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden border border-neonPink/50 layer-z-20">
+                            <img id="gallery-img-2"
+                                 src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/500x660/0d0724/00f3ff?text=Foto+2'"
+                                 alt="Galeri 2" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Foto Galeri 3 -->
+                <div class="perspective-container sm:col-span-2 lg:col-span-1">
+                    <div class="card-3d neon-scalloped-frame !p-2.5 cursor-pointer group" data-tilt onclick="openLightbox(this.querySelector('img').src)">
+                        <svg class="w-16 h-16 absolute -bottom-5 -right-4 z-20 pointer-events-none neon-sticker layer-z-40" viewBox="0 0 120 120">
+                            <use href="#neon-flower-cluster"/>
+                        </svg>
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden border border-neonCyan/50 layer-z-20">
+                            <img id="gallery-img-3"
+                                 src="https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/500x660/0d0724/ff2a85?text=Foto+3'"
+                                 alt="Galeri 3" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. AMPLOP DIGITAL (TANDA KASIH NEON) -->
+        <section id="amplop-digital" class="reveal-up">
+            <div class="neon-doily-card p-3 sm:p-4 max-w-2xl mx-auto">
+                <div class="neon-doily-inner p-6 sm:p-8 text-center text-white">
+                    <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan font-bold">Wedding Gift</p>
+                    <h3 class="font-script text-4xl sm:text-5xl font-bold neon-text-pink mt-1">Amplop Digital</h3>
+                    <p class="font-serif text-sm text-white/80 max-w-md mx-auto mt-1 mb-6">
+                        Doa restu Anda merupakan karunia terindah bagi kami. Jika memberi adalah ungkapan tanda kasih, Anda dapat mengirimkannya melalui:
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-cyberBg/90 border border-neonPink shadow-[0_0_15px_rgba(255,42,133,0.35)] rounded-2xl p-5 text-left">
+                            <div class="flex justify-between items-center mb-4">
+                                <span id="gift-bank1-name" class="font-serif font-bold tracking-wider text-base neon-text-pink">BANK BCA</span>
+                                <i class="fa-solid fa-heart text-neonPink"></i>
+                            </div>
+                            <p id="gift-bank1-number" class="font-mono text-lg tracking-wider text-white mb-1">1234 5678 90</p>
+                            <p id="gift-bank1-holder" class="text-xs text-neonCyan mb-4">a.n. Kirana Larasati</p>
+                            <button id="btn-copy-bank1" class="w-full py-2 rounded-xl btn-neon-pill font-serif font-bold text-xs transition cursor-pointer">
+                                <i class="fa-regular fa-copy mr-1"></i> Salin Rekening
+                            </button>
+                        </div>
+
+                        <div class="bg-cyberBg/90 border border-neonCyan shadow-[0_0_15px_rgba(0,243,255,0.35)] rounded-2xl p-5 text-left">
+                            <div class="flex justify-between items-center mb-4">
+                                <span id="gift-bank2-name" class="font-serif font-bold tracking-wider text-base neon-text-cyan">BANK MANDIRI</span>
+                                <i class="fa-solid fa-heart text-neonCyan"></i>
+                            </div>
+                            <p id="gift-bank2-number" class="font-mono text-lg tracking-wider text-white mb-1">0987 6543 2100</p>
+                            <p id="gift-bank2-holder" class="text-xs text-neonPink mb-4">a.n. Arya Pratama</p>
+                            <button id="btn-copy-bank2" class="w-full py-2 rounded-xl btn-neon-pill font-serif font-bold text-xs transition cursor-pointer">
+                                <i class="fa-regular fa-copy mr-1"></i> Salin Rekening
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. BUKU TAMU & KONFIRMASI KEHADIRAN (RSVP) -->
+        <section id="rsvp" class="reveal-up pb-10">
+            <div class="neon-doily-card p-3 sm:p-4 max-w-3xl mx-auto">
+                <div class="neon-doily-inner p-6 sm:p-8 text-white">
+                    <div class="text-center mb-6">
+                        <p class="font-serif tracking-[0.25em] text-xs uppercase neon-text-cyan font-bold">Wishes &amp; RSVP</p>
+                        <h3 class="font-script text-4xl sm:text-5xl font-bold neon-text-pink mt-1">Ucapan &amp; Doa Restu</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Form Ucapan -->
+                        <form id="rsvp-form" class="space-y-3">
+                            <div>
+                                <label class="block font-serif font-bold text-xs text-neonCyan mb-1">Nama Anda</label>
+                                <input type="text" id="rsvp-name" required placeholder="Tuliskan nama lengkap..." class="w-full px-3.5 py-2 rounded-xl bg-cyberBg/90 border border-neonCyan/50 text-white placeholder-white/40 focus:outline-none focus:border-neonPink text-sm">
+                            </div>
+                            <div>
+                                <label class="block font-serif font-bold text-xs text-neonCyan mb-1">Konfirmasi Kehadiran</label>
+                                <select id="rsvp-status" class="w-full px-3.5 py-2 rounded-xl bg-cyberBg/90 border border-neonCyan/50 text-white focus:outline-none focus:border-neonPink text-sm">
+                                    <option value="Hadir">Ya, InsyaAllah Hadir</option>
+                                    <option value="Tidak Hadir">Maaf, Berhalangan Hadir</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-serif font-bold text-xs text-neonCyan mb-1">Ucapan &amp; Doa</label>
+                                <textarea id="rsvp-message" rows="3" required placeholder="Tulis doa terbaik untuk Kirana & Arya..." class="w-full px-3.5 py-2 rounded-xl bg-cyberBg/90 border border-neonCyan/50 text-white placeholder-white/40 focus:outline-none focus:border-neonPink text-sm"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl btn-neon-pill font-serif font-bold text-sm transition cursor-pointer">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Ucapan
+                            </button>
+                        </form>
+
+                        <!-- Daftar Ucapan -->
+                        <div class="bg-cyberBg/80 rounded-2xl p-4 border border-neonPink/40 flex flex-col max-h-[300px]">
+                            <p class="font-serif font-bold text-sm neon-text-cyan mb-2 pb-1.5 border-b border-dashed border-neonCyan/30">Doa Sahabat &amp; Keluarga</p>
+                            <div id="wishes-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1">
+                                <div class="bg-cyberCard/90 p-3 rounded-xl border border-neonPink/30">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-xs text-white">Ayu Lestari</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-neonGreen/20 text-neonGreen border border-neonGreen/40 font-semibold">Hadir</span>
+                                    </div>
+                                    <p class="text-xs text-white/80">Selamat menempuh hidup baru Kirana &amp; Arya! Semoga bahagia selalu sampai kakek nenek.</p>
+                                </div>
+                                <div class="bg-cyberCard/90 p-3 rounded-xl border border-neonCyan/30">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-xs text-white">Dimas Prakoso</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-neonGreen/20 text-neonGreen border border-neonGreen/40 font-semibold">Hadir</span>
+                                    </div>
+                                    <p class="text-xs text-white/80">Barakallahu lakuma wa baraka 'alaikuma. Sampai jumpa di hari bahagia!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center pb-10 text-white/85">
+            <p class="font-serif italic text-base">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
+            <p id="footer-couple-title" class="font-script text-4xl neon-text-pink mt-2">Kirana &amp; Arya</p>
+            <p id="footer-date-text" class="font-serif text-xs tracking-widest uppercase mt-1 neon-text-cyan">12 Juni 2027</p>
+        </footer>
+    </main>
+
+    <!-- MODAL LIGHTBOX GALERI FOTO NEON -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4" onclick="closeLightbox()">
+        <div class="relative max-w-2xl w-full neon-scalloped-frame !p-2" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute -top-4 -right-4 w-9 h-9 rounded-full bg-neonPink text-white shadow-[0_0_15px_#ff2a85] flex items-center justify-center z-30 cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Preview Foto" class="w-full max-h-[80vh] object-contain rounded-xl bg-cyberBg">
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: KONFIGURASI UTAMA, 3D THREE.JS, 3D TILT & MP3 AUDIO PLAYER
+         ===================================================================== -->
+    <script>
+        /* =====================================================================
+           KONFIGURASI UTAMA UNDANGAN (SILAKAN EDIT BAGIAN INI SESUAI KEBUTUHAN)
+           ===================================================================== */
+        const WEDDING_CONFIG = {
+            // 1. MUSIK LATAR BELAKANG MP3 UNTUK SEMUA TAMU
+            // Cara mengganti musik agar otomatis terdengar oleh semua penerima undangan:
+            // - Opsi A (File Lokal): Simpan file MP3 Anda satu folder dengan file HTML ini,
+            //   lalu isi nama filenya, contoh: defaultMp3Url: "musik-pernikahan.mp3"
+            // - Opsi B (Link URL Online): Upload file MP3 ke hosting/GitHub Pages/Netlify/CDN
+            //   yang menyediakan direct link .mp3 publik, lalu tempel URL-nya di sini,
+            //   contoh: defaultMp3Url: "https://username.github.io/undangan/musik-pernikahan.mp3"
+            // *Catatan: Jika file belum diunggah atau gagal dimuat, otomatis memutar melodi piano romantis bawaan.
+            defaultMp3Url: "lagu-kenny-g.mp3",
+
+            // 2. VIDEO PREWEDDING MP4
+            // Ganti dengan nama file video lokal (contoh: 'prewedding.mp4') atau link URL video MP4
+            defaultVideoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+            defaultVideoPoster: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80',
+
+            // 3. DATA MEMPELAI
+            couple: {
+                brideNickname: 'Kirana',
+                brideFullname: 'Kirana Larasati, S.Ds.',
+                brideParents: 'Bapak Drs. Hendra Wijaya &<br>Ibu Ratna Dewi',
+                groomNickname: 'Arya',
+                groomFullname: 'Arya Pratama, S.T.',
+                groomParents: 'Bapak Ir. Bambang Kusuma &<br>Ibu Hj. Siti Aminah'
+            },
+
+            // 4. FOTO MEMPELAI & GALERI
+            photos: {
+                bride: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',
+                groom: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80',
+                gallery1: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80',
+                gallery2: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80',
+                gallery3: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=600&q=80'
+            },
+
+            // 5. DETAIL JADWAL & LOKASI ACARA
+            event: {
+                dateDisplay: '12 Juni 2027',
+                countdownTarget: '2027-06-12T08:00:00',
+                akadDate: 'Sabtu, 12 Juni 2027',
+                akadTime: 'Pukul 08.00 – 10.00 WIB',
+                akadVenue: 'Masjid Agung Sunda Kelapa',
+                akadAddress: 'Jl. Taman Sunda Kelapa No.16, Menteng, Jakarta Pusat',
+                resepsiDate: 'Sabtu, 12 Juni 2027',
+                resepsiTime: 'Pukul 11.00 – 14.00 WIB',
+                resepsiVenue: 'Gedung Heritage Menteng',
+                resepsiAddress: 'Jl. Teuku Umar No.32, Menteng, Jakarta Pusat',
+                mapsUrl: 'https://maps.google.com/?q=Menteng+Jakarta+Pusat'
+            },
+
+            // 6. AMPLOP DIGITAL (REKENING)
+            gifts: {
+                bank1Name: 'BANK BCA',
+                bank1Number: '1234 5678 90',
+                bank1Holder: 'a.n. Kirana Larasati',
+                bank2Name: 'BANK MANDIRI',
+                bank2Number: '0987 6543 2100',
+                bank2Holder: 'a.n. Arya Pratama'
+            }
+        };
+
+        // 1. TERAPKAN KONFIGURASI KE ELEMEN HALAMAN
+        function applyWeddingConfig() {
+            const { couple, photos, event, gifts } = WEDDING_CONFIG;
+
+            // Nama Mempelai
+            document.getElementById('cover-bride-name').textContent = couple.brideNickname;
+            document.getElementById('cover-groom-name').textContent = couple.groomNickname;
+            document.getElementById('hero-couple-title').textContent = `${couple.brideNickname} & ${couple.groomNickname}`;
+            document.getElementById('footer-couple-title').textContent = `${couple.brideNickname} & ${couple.groomNickname}`;
+            document.getElementById('profile-bride-fullname').textContent = couple.brideFullname;
+            document.getElementById('profile-bride-parents').innerHTML = couple.brideParents;
+            document.getElementById('profile-groom-fullname').textContent = couple.groomFullname;
+            document.getElementById('profile-groom-parents').innerHTML = couple.groomParents;
+
+            // Foto
+            document.getElementById('cover-bride-img').src = photos.bride;
+            document.getElementById('profile-bride-img').src = photos.bride;
+            document.getElementById('cover-groom-img').src = photos.groom;
+            document.getElementById('profile-groom-img').src = photos.groom;
+            document.getElementById('gallery-img-1').src = photos.gallery1;
+            document.getElementById('gallery-img-2').src = photos.gallery2;
+            document.getElementById('gallery-img-3').src = photos.gallery3;
+
+            // Video Prewedding
+            const videoEl = document.getElementById('prewedding-video');
+            const videoSourceEl = document.getElementById('prewedding-video-source');
+            if (WEDDING_CONFIG.defaultVideoPoster) videoEl.poster = WEDDING_CONFIG.defaultVideoPoster;
+            if (WEDDING_CONFIG.defaultVideoUrl) {
+                videoSourceEl.src = WEDDING_CONFIG.defaultVideoUrl;
+                videoEl.load();
+            }
+
+            // Tanggal & Lokasi Acara
+            document.getElementById('cover-date-text').textContent = event.dateDisplay.toUpperCase();
+            document.getElementById('event-main-date').textContent = event.dateDisplay;
+            document.getElementById('footer-date-text').textContent = event.dateDisplay;
+            document.getElementById('akad-date').textContent = event.akadDate;
+            document.getElementById('akad-time').innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${event.akadTime}`;
+            document.getElementById('akad-venue').textContent = event.akadVenue;
+            document.getElementById('akad-address').textContent = event.akadAddress;
+            document.getElementById('resepsi-date').textContent = event.resepsiDate;
+            document.getElementById('resepsi-time').innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${event.resepsiTime}`;
+            document.getElementById('resepsi-venue').textContent = event.resepsiVenue;
+            document.getElementById('resepsi-address').textContent = event.resepsiAddress;
+            document.getElementById('btn-google-maps').href = event.mapsUrl;
+
+            // Rekening Digital
+            document.getElementById('gift-bank1-name').textContent = gifts.bank1Name;
+            document.getElementById('gift-bank1-number').textContent = gifts.bank1Number;
+            document.getElementById('gift-bank1-holder').textContent = gifts.bank1Holder;
+            document.getElementById('gift-bank2-name').textContent = gifts.bank2Name;
+            document.getElementById('gift-bank2-number').textContent = gifts.bank2Number;
+            document.getElementById('gift-bank2-holder').textContent = gifts.bank2Holder;
+
+            // Event Tombol Salin Alamat & Rekening
+            document.getElementById('btn-copy-address').addEventListener('click', () => {
+                copyToClipboard(`${event.resepsiVenue}, ${event.resepsiAddress}`, 'Alamat lokasi acara berhasil disalin!');
+            });
+            document.getElementById('btn-copy-bank1').addEventListener('click', () => {
+                copyToClipboard(gifts.bank1Number.replace(/\s+/g, ''), `Nomor rekening ${gifts.bank1Name} berhasil disalin!`);
+            });
+            document.getElementById('btn-copy-bank2').addEventListener('click', () => {
+                copyToClipboard(gifts.bank2Number.replace(/\s+/g, ''), `Nomor rekening ${gifts.bank2Name} berhasil disalin!`);
+            });
+
+            // Nama Tamu dari Parameter URL (?to=Nama+Tamu)
+            const urlParams = new URLSearchParams(window.location.search);
+            const guestName = urlParams.get('to');
+            if (guestName && guestName.trim() !== '') {
+                document.getElementById('guest-name-display').textContent = guestName.trim();
+                document.getElementById('rsvp-name').value = guestName.trim();
+            }
+        }
+        applyWeddingConfig();
+
+        // 2. NOTIFIKASI TOAST & CLIPBOARD HELPER
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('-translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2800);
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 3. SISTEM MUSIK LATAR BELAKANG MP3 OTOMATIS (TANPA KONTROL MELAYANG)
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlayingMusic = false;
+        let usingFallbackSynth = false;
+        let synthLoop = null;
+        let polySynth = null;
+
+        // Inisialisasi sumber MP3 dari konfigurasi
+        if (WEDDING_CONFIG.defaultMp3Url && WEDDING_CONFIG.defaultMp3Url.trim() !== '') {
+            bgMusic.src = WEDDING_CONFIG.defaultMp3Url.trim();
+        }
+
+        // Melodi piano romantis bawaan (Tone.js) jika file MP3 belum tersedia / gagal dimuat
+        async function startFallbackPiano() {
+            if (typeof Tone === 'undefined') return;
+            try {
+                await Tone.start();
+                if (!polySynth) {
+                    const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.45 }).toDestination();
+                    polySynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.15, decay: 0.4, sustain: 0.5, release: 2.2 },
+                        volume: -14
+                    }).connect(reverb);
+
+                    const chords = [
+                        ['C4', 'E4', 'G4', 'B4'],
+                        ['A3', 'C4', 'E4', 'G4'],
+                        ['F3', 'A3', 'C4', 'E4'],
+                        ['G3', 'B3', 'D4', 'F4']
+                    ];
+                    let step = 0;
+                    synthLoop = new Tone.Loop((time) => {
+                        polySynth.triggerAttackRelease(chords[step % chords.length], '2n', time);
+                        step++;
+                    }, '1m');
+                }
+                Tone.Transport.bpm.value = 68;
+                Tone.Transport.start();
+                synthLoop.start(0);
+                usingFallbackSynth = true;
+                isPlayingMusic = true;
+            } catch (e) {
+                console.warn('Audio synthesizer menunggu interaksi pengguna:', e);
+            }
+        }
+
+        function stopFallbackPiano() {
+            if (synthLoop && typeof Tone !== 'undefined') {
+                synthLoop.stop();
+                Tone.Transport.pause();
+            }
+        }
+
+        async function playBackgroundMusic() {
+            if (bgMusic.src && !usingFallbackSynth) {
+                try {
+                    await bgMusic.play();
+                    isPlayingMusic = true;
+                    return;
+                } catch (err) {
+                    // Jika file MP3 belum diletakkan di server/folder, jalankan piano romantis otomatis
+                    await startFallbackPiano();
+                }
+            } else {
+                await startFallbackPiano();
+            }
+        }
+
+        function pauseBackgroundMusic() {
+            if (!bgMusic.paused) {
+                bgMusic.pause();
+            }
+            if (usingFallbackSynth) {
+                stopFallbackPiano();
+            }
+            isPlayingMusic = false;
+        }
+
+        // Jika file MP3 gagal dimuat saat loading, otomatis tandai fallback
+        bgMusic.addEventListener('error', () => {
+            usingFallbackSynth = true;
+            if (isPlayingMusic) {
+                startFallbackPiano();
+            }
+        });
+
+        // Jeda musik latar otomatis saat video prewedding diputar, lanjutkan saat video berhenti
+        const preweddingVideo = document.getElementById('prewedding-video');
+        let wasPlayingBeforeVideo = false;
+        preweddingVideo.addEventListener('play', () => {
+            if (isPlayingMusic) {
+                wasPlayingBeforeVideo = true;
+                pauseBackgroundMusic();
+            }
+        });
+        preweddingVideo.addEventListener('pause', () => {
+            if (wasPlayingBeforeVideo) {
+                wasPlayingBeforeVideo = false;
+                playBackgroundMusic();
+            }
+        });
+        preweddingVideo.addEventListener('ended', () => {
+            if (wasPlayingBeforeVideo) {
+                wasPlayingBeforeVideo = false;
+                playBackgroundMusic();
+            }
+        });
+
+        // Ganti Video Lokal MP4 dari perangkat pengguna
+        document.getElementById('video-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const videoUrl = URL.createObjectURL(file);
+                const sourceEl = document.getElementById('prewedding-video-source');
+                sourceEl.src = videoUrl;
+                preweddingVideo.load();
+                showToast(`Video "${file.name}" berhasil dimuat!`);
+            }
+        });
+
+        // 4. BUKA SAMPUL UNDANGAN & MULAI MUSIK
+        document.getElementById('btn-open-invitation').addEventListener('click', () => {
+            const cover = document.getElementById('cover-overlay');
+            cover.classList.add('opened');
+            playBackgroundMusic();
+        });
+
+        // 5. HITUNG MUNDUR ACARA (COUNTDOWN TIMER)
+        function updateCountdown() {
+            const targetTime = new Date(WEDDING_CONFIG.event.countdownTarget).getTime();
+            const now = new Date().getTime();
+            const diff = targetTime - now;
+
+            if (diff <= 0) {
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-minutes').textContent = '00';
+                document.getElementById('cd-seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 6. LIGHTBOX GALERI FOTO
+        function openLightbox(src) {
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-img').src = src;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 7. BUKU TAMU & KONFIRMASI KEHADIRAN (RSVP)
+        document.getElementById('rsvp-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('rsvp-name');
+            const statusInput = document.getElementById('rsvp-status');
+            const messageInput = document.getElementById('rsvp-message');
+
+            const name = nameInput.value.trim();
+            const status = statusInput.value;
+            const message = messageInput.value.trim();
+
+            if (!name || !message) return;
+
+            const wishesList = document.getElementById('wishes-list');
+            const badgeClass = status === 'Hadir'
+                ? 'bg-neonGreen/20 text-neonGreen border-neonGreen/40'
+                : 'bg-neonPink/20 text-neonPink border-neonPink/40';
+
+            const card = document.createElement('div');
+            card.className = 'bg-cyberCard/90 p-3 rounded-xl border border-neonCyan/40';
+            card.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-xs text-white"></span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badgeClass}"></span>
+                </div>
+                <p class="text-xs text-white/80"></p>
+            `;
+            card.querySelector('span.font-bold').textContent = name;
+            card.querySelector('span.rounded-full').textContent = status;
+            card.querySelector('p').textContent = message;
+
+            wishesList.prepend(card);
+            messageInput.value = '';
+            showToast('Terima kasih! Ucapan dan doa Anda telah dikirim.');
+        });
+
+        // 8. EFEK 3D TILT INTERAKTIF PADA BINGKAI & KARTU
+        document.querySelectorAll('[data-tilt]').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -7;
+                const rotateY = ((x - centerX) / centerX) * 7;
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            });
+        });
+
+        // 9. SCROLL REVEAL ANIMATION
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal-up').forEach((el) => revealObserver.observe(el));
+
+        // 10. ANIMASI 3D THREE.JS (KELOPAK BUNGA NEON, HATI & CINCIN CAHAYA)
+        function initThreeScene() {
+            if (typeof THREE === 'undefined') return;
+            const canvas = document.getElementById('three-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 28;
+
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Dua Cincin Cahaya Neon 3D di Latar Belakang
+            const ringGeo1 = new THREE.TorusGeometry(11, 0.08, 16, 100);
+            const ringMat1 = new THREE.MeshBasicMaterial({
+                color: 0xff2a85,
+                transparent: true,
+                opacity: 0.35,
+                blending: THREE.AdditiveBlending
+            });
+            const neonRing1 = new THREE.Mesh(ringGeo1, ringMat1);
+            neonRing1.position.set(0, 0, -10);
+            scene.add(neonRing1);
+
+            const ringGeo2 = new THREE.TorusGeometry(13.5, 0.06, 16, 100);
+            const ringMat2 = new THREE.MeshBasicMaterial({
+                color: 0x00f3ff,
+                transparent: true,
+                opacity: 0.3,
+                blending: THREE.AdditiveBlending
+            });
+            const neonRing2 = new THREE.Mesh(ringGeo2, ringMat2);
+            neonRing2.position.set(0, 0, -12);
+            scene.add(neonRing2);
+
+            // Geometri Kelopak Bunga Neon 3D
+            const petalShape = new THREE.Shape();
+            petalShape.moveTo(0, 0);
+            petalShape.bezierCurveTo(0.35, 0.35, 0.4, 0.9, 0, 1.2);
+            petalShape.bezierCurveTo(-0.4, 0.9, -0.35, 0.35, 0, 0);
+            const petalGeo = new THREE.ShapeGeometry(petalShape);
+
+            const colors = [0xff2a85, 0x00f3ff, 0xd900ff, 0x39ff14];
+            const particles = [];
+
+            for (let i = 0; i < 48; i++) {
+                const mat = new THREE.MeshBasicMaterial({
+                    color: colors[i % colors.length],
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.72,
+                    blending: THREE.AdditiveBlending
+                });
+                const mesh = new THREE.Mesh(petalGeo, mat);
+                mesh.position.set(
+                    (Math.random() - 0.5) * 46,
+                    (Math.random() - 0.5) * 34,
+                    (Math.random() - 0.5) * 20
+                );
+                const scale = 0.25 + Math.random() * 0.45;
+                mesh.scale.set(scale, scale, scale);
+                mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+
+                scene.add(mesh);
+                particles.push({
+                    mesh,
+                    speedY: 0.015 + Math.random() * 0.025,
+                    swaySpeed: 0.5 + Math.random() * 1.2,
+                    swayOffset: Math.random() * Math.PI * 2,
+                    rotSpeedX: (Math.random() - 0.5) * 0.02,
+                    rotSpeedY: (Math.random() - 0.5) * 0.02
+                });
+            }
+
+            let mouseX = 0;
+            let mouseY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+
+                neonRing1.rotation.x = Math.sin(elapsed * 0.3) * 0.45 + 0.3;
+                neonRing1.rotation.y = elapsed * 0.18;
+                neonRing2.rotation.x = Math.cos(elapsed * 0.25) * 0.45 - 0.3;
+                neonRing2.rotation.y = -elapsed * 0.14;
+
+                particles.forEach((p) => {
+                    p.mesh.position.y -= p.speedY;
+                    p.mesh.position.x += Math.sin(elapsed * p.swaySpeed + p.swayOffset) * 0.015;
+                    p.mesh.rotation.x += p.rotSpeedX;
+                    p.mesh.rotation.y += p.rotSpeedY;
+
+                    if (p.mesh.position.y < -18) {
+                        p.mesh.position.y = 18;
+                        p.mesh.position.x = (Math.random() - 0.5) * 46;
+                    }
+                });
+
+                camera.position.x += (mouseX * 1.8 - camera.position.x) * 0.04;
+                camera.position.y += (-mouseY * 1.2 - camera.position.y) * 0.04;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        window.addEventListener('load', initThreeScene);
+    </script>
+</body>
+</html>
